@@ -1,57 +1,57 @@
 ---
 name: kling-v45-preview-intro-trim
 version: "1.0.0"
-description: 检查可灵 4.5 Preview 多图参考视频的片头。适用于用户已有视频原片，需要逐帧检查开头、截取关键帧，或裁掉片头闪现的参考图板并复核成片。
+description: Check the opening of a Kling 4.5 Preview multi-image reference video. Use when the user already has the original video and needs to inspect the opening frame by frame, extract the opening frames, or trim away the reference sheet that flashes at the beginning and verify the finished video.
 ---
 
-# 可灵 4.5 Preview 多图参考视频片头检查与裁剪
+# Checking and Trimming the Opening of a Kling 4.5 Preview Multi-Image Reference Video
 
-可灵 4.5 Preview 能从首帧参考图板的不同区域提取人物、服装、道具和场景等视觉信息。但有时视频开头会先显示几帧参考图板，随后才跳切为全屏正片。
+Kling 4.5 Preview can extract visual information about characters, clothing, props, scenes, and more from different regions of the reference sheet used as the first frame. But sometimes the video shows the reference sheet for a few frames at the beginning before jump-cutting to the full-screen final cut.
 
-直接使用用户提供的视频原片。**每条视频的图板停留帧数不固定，先逐帧确认实际切点，再裁剪。** 保留原片，不覆盖源文件。
+Use the original video provided by the user directly. **The number of frames for which the sheet stays on screen varies from video to video. First confirm the actual cut point frame by frame, then trim.** Keep the original video. Do not overwrite the source file.
 
-根据当前环境自行选择可用的视频工具、库或编写等效代码。文末命令仅供参考，推荐但不强制要求安装 FFmpeg 或 ffprobe。缺少某个工具时，优先用已有的同类能力完成任务。
+Choose available video tools or libraries based on the current environment, or write equivalent code. The commands at the end are for reference only. Installing FFmpeg or ffprobe is recommended but not required. If a tool is missing, give priority to completing the task with equivalent capabilities already available.
 
-## 1. 抽帧检查片头
+## 1. Extract Frames to Check the Opening
 
-按原片顺序逐帧查看开头约 7–12 帧，记录帧号或时间戳。若尚未切到正片，继续向后检查。
+Inspect roughly the first 7–12 frames one by one in their original order, recording frame numbers or timestamps. If the final cut has not yet begun, continue checking subsequent frames.
 
-- 若第 1 帧已是干净的全屏正片，无需裁剪，直接交付原片。
-- 若片头有图板残留，定位第一帧完全没有图板残影的全屏正片（第 `X+1` 帧）。将此前的图板帧和过渡帧全部计入 `X`，保留切点前后两张截图供对照。
-- 若无法分清图板残留和正片中有意设计的分屏，先展示候选截图，请用户确认切点，不凭帧数猜测。
+- If the first frame already shows the final cut in full screen with no trace of the sheet, no trimming is needed. Deliver the original video directly.
+- If traces of the sheet remain at the beginning, locate the first full-screen frame of the final cut with no trace of the sheet at all (frame `X+1`). Count all preceding sheet frames and transition frames toward `X`, and keep two screenshots for comparison, one immediately before the cut and one immediately after.
+- If you cannot distinguish traces of the sheet from an intentional split screen in the final cut, first show the candidate screenshots and ask the user to confirm the cut point. Do not guess based on the frame count.
 
-用户只要求检测或截帧时，交付检查结果和所需截图，到此为止。
+If the user only asks for detection or frame capture, deliver the inspection results and the requested screenshots, and stop here.
 
-## 2. 按实际切点裁净片头并重编码
+## 2. Trim the Opening Cleanly at the Actual Cut Point and Re-encode
 
-**必须解码、按帧裁剪并重新编码，不得流拷贝或仅修改播放起点**，以免其他工具仍能读出片头。裁掉前 `X` 帧，从第 `X+1` 帧开始保留，将时间戳归零并另存新文件。
+**You must decode, trim by frame, and re-encode. Do not use stream copying or merely change the playback start point**, or other tools may still be able to read the opening. Trim away the first `X` frames, keep the footage starting with frame `X+1`, reset the timestamps to zero, and save as a new file.
 
-有音轨时同步裁去对应时长 `t`：恒定帧率下 `t = X / fps`；可变帧率下用首个干净帧与原片首帧的时间戳之差。
+If there is an audio track, trim the corresponding duration `t` from it in sync: for a constant frame rate, `t = X / fps`; for a variable frame rate, use the difference between the timestamps of the first clean frame and the first frame of the original video.
 
-## 3. 剪后复核与交付
+## 3. Verify and Deliver After Trimming
 
-从裁剪版重新解码开头几帧，与原片首个干净帧对照。对 MP4 还要忽略编辑列表再抽帧一次。两组截图都必须从第一帧干净正片开始，无图板残影、黑帧或花屏。若复核失败，回到原片重新确认切点，换用新文件名重编码并复核。
+Decode the first few frames again from the trimmed version and compare them with the first clean frame of the original video. For MP4, also extract frames a second time with the edit list ignored. Both sets of screenshots must start with the first clean frame of the final cut, with no traces of the sheet, black frames, or image corruption. If verification fails, go back to the original video to reconfirm the cut point, re-encode under a new filename, and verify again.
 
-播放片头，确认首帧干净、画面自然无跳变，有声音时核对音画同步。复核通过后交付成片路径和切点对照截图，简要说明裁掉的帧数、时长及复核结果。
+Play the opening to confirm that the first frame is clean and the footage flows naturally without abrupt jumps. If there is sound, check that the audio and video are in sync. After verification passes, deliver the path to the finished video and the comparison screenshots from either side of the cut. Briefly state the number of frames removed, the duration removed, and the verification results.
 
-若无法确认切点、重编码或完成复核，只提供原片和已取得的截图，说明未完成的步骤。不得套用示例切点、用流拷贝替代重编码或将未复核的文件作为已裁净的成片交付。
+If you cannot confirm the cut point, re-encode, or complete verification, provide only the original video and the screenshots already obtained, and explain which steps remain incomplete. Do not apply the example cut point without verifying the actual cut point. Do not substitute stream copying for re-encoding or deliver an unverified file as a finished video with the opening cleanly trimmed.
 
-## FFmpeg 示例：抽帧、按帧裁剪重编码与复核
+## FFmpeg Example: Frame Extraction, Frame-Accurate Trimming and Re-encoding, and Verification
 
-在独立目录操作，将 `raw.mp4` 替换为实际原片路径。可用 `ffprobe` 读取帧率，也可直接查看 `showinfo` 输出的时间戳 `pts_time`，无需先运行 `ffprobe`。日志中的 `n=0` 对应 `frame_01.png`，首个干净帧的 `n` 就是要裁掉的帧数 `X`。
+Work in a separate directory and replace `raw.mp4` with the actual path to the original video. You can use `ffprobe` to read the frame rate, or directly check the `pts_time` timestamps in the `showinfo` output without running `ffprobe` first. In the log, `n=0` corresponds to `frame_01.png`, and the `n` of the first clean frame is the number of frames `X` to trim away.
 
 ```bash
 ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 "raw.mp4"
 ffmpeg -n -i "raw.mp4" -vf showinfo -frames:v 12 -fps_mode passthrough "frame_%02d.png"
 ```
 
-以下仅示范 24 fps、从第 8 帧开始保留（`X = 7`，`t ≈ 0.291667` 秒）。执行时替换为实测帧数和时间。无音轨时省略 `-af` 和 `-c:a` 及其参数。
+The following is only an example at 24 fps, keeping the footage starting with the 8th frame (`X = 7`, `t ≈ 0.291667` seconds). When running the command, substitute the actual measured frame count and time. If there is no audio track, omit `-af` and `-c:a` and their arguments.
 
 ```bash
 ffmpeg -n -i "raw.mp4" -vf "trim=start_frame=7,setpts=PTS-STARTPTS" -af "atrim=start=0.291667,asetpts=PTS-STARTPTS" -fps_mode passthrough -c:v libx264 -crf 18 -preset fast -c:a aac "trimmed.mp4"
 ```
 
-分别按默认方式和忽略 MP4 编辑列表的方式抽帧复核。将 `trimmed.mp4` 替换为实际待验文件，每次复核使用不同的截图前缀。
+Extract frames for verification twice, once with the default settings and once with the MP4 edit list ignored. Replace `trimmed.mp4` with the actual file to verify, and use a different screenshot prefix for each verification run.
 
 ```bash
 ffmpeg -n -i "trimmed.mp4" -frames:v 5 -fps_mode passthrough "check_%02d.png"
